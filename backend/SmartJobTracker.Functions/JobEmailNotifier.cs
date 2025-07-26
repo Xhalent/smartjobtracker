@@ -1,0 +1,1 @@
+// JobEmailNotifier.cs placeholder

@@ -1,0 +1,36 @@
+name: Deploy to Azure App Service
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'backend/**' ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore ./backend/SmartJobTracker.Api/SmartJobTracker.Api.csproj
+
+    - name: Build
+      run: dotnet build ./backend/SmartJobTracker.Api/SmartJobTracker.Api.csproj --no-restore --configuration Release
+
+    - name: Publish
+      run: dotnet publish ./backend/SmartJobTracker.Api/SmartJobTracker.Api.csproj -c Release -o ./publish
+
+    - name: Deploy to Azure Web App
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: 'smartjobtracker-api'  # Replace with your app name
+        slot-name: 'production'
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        package: ./publish
